@@ -9,6 +9,17 @@ to source control: a tracked compiled PDF tends to conflict with users' workflow
 Use `ruff` for linting/formatting Python code.
 Do not commit `.direnv/`, `.venv/`, `.cursor/`, `.ninja_log`, or `paper-typst/main.pdf`.
 
+## Paper CI: watch it, it fails silently
+
+`.github/workflows/paper.yml` rebuilds the paper on every push and, on `main`, republishes it as the `latest` release,
+the PDF readers actually open. A failed run sends no signal here: the old PDF stays up. In one project the build
+failed for a week (the runner ran out of disk on checkout) while agents kept pushing and reporting the paper as published.
+- After every push, find the Paper run for that commit (`gh run list --workflow Paper --branch <branch> --limit 3`) and
+  wait for it (`gh run watch <id> --exit-status`). If it fails, read the cause (`gh run view <id> --log-failed`, or the
+  run page when the runner itself crashed) and tell the user; never call the paper published.
+- At the start of a session, check the last Paper run on `main`; if it failed, tell the user before other work.
+- A clean local `ninja` does not prove CI builds: CI checks out the whole repo, so a growing repo can break it alone.
+
 ## Running Containerized Experiments
 
 The `experiment/` directory contains a harness for running Claude Code agents in isolated devcontainers.
